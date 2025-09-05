@@ -169,7 +169,9 @@
                 },
                 globalBlur: 15,
                 brightness: 1.0,
-                contrast: 1.1
+                contrast: 1.4,
+                saturate: 1.5,
+                opacity: 0.8
             },
             
             // Complex noise layers - EACH LAYER = ONE COLOR + MULTIPLE NOISE FUNCTIONS
@@ -189,7 +191,7 @@
                         {
                             noiseType: 'noise',
                             scale: 1.5,
-                            weight: 0.3,
+                            weight: 0.6,
                             animation: { speed: [0.1, 0.15], amplitude: 0.3 }
                         }
                     ]
@@ -238,12 +240,12 @@
                 {
                     id: 'purpleWisps',
                     color: 'purple',
-                    baseOpacity: 0.3,
-                    blendMode: 'soft-light',
+                    baseOpacity: 0.8,
+                    blendMode: 'normal',
                     simpleLayers: [
                         {
                             noiseType: 'fbm',
-                            scale: 1.0,
+                            scale: 0.1,
                             weight: 1.0,
                             animation: { speed: [1.2, 0.9], amplitude: 1.2 },
                             distortion: true
@@ -253,8 +255,8 @@
                 {
                     id: 'peachHighlights',
                     color: 'peach',
-                    baseOpacity: 0.25,
-                    blendMode: 'color-dodge',
+                    baseOpacity: 0.3,
+                    blendMode: '-light',
                     simpleLayers: [
                         {
                             noiseType: 'noise',
@@ -313,7 +315,7 @@
                 canvas.style.height = '100%';
                 canvas.style.zIndex = '-1';
                 canvas.style.pointerEvents = 'none';
-                canvas.style.filter = `blur(${this.config.effects.globalBlur}px) brightness(${this.config.effects.brightness}) contrast(${this.config.effects.contrast})`;
+                canvas.style.filter = `blur(${this.config.effects.globalBlur}px) brightness(${this.config.effects.brightness}) contrast(${this.config.effects.contrast}) saturate(${this.config.effects.saturate}) opacity(${this.config.effects.opacity})`;
                 
                 document.body.appendChild(canvas);
             }
@@ -367,7 +369,10 @@
                     
                     void main() {
                         vec2 uv = vUv;
-                        vec2 p = uv * ${baseScale.toFixed(1)};
+                        vec2 centeredUv = (uv - 0.5) * 2.0;
+                        float aspectRatio = resolution[0] / resolution[1];
+                        float scale = max(aspectRatio, 1.0 / aspectRatio);
+                        vec2 p = (centeredUv * scale * 0.5 + 0.5) * ${baseScale.toFixed(1)};
                         float t = time * ${animation.baseSpeed.toFixed(1)};
                         
                         // Initialize final color
