@@ -139,12 +139,12 @@
         const MULTI_LAYER_CONFIG = {
             // Global animation settings
             animation: {
-                baseSpeed: 0.1,
+                baseSpeed: 0.2,
                 frameRate: 0.016 // ~60fps
             },
             
             // Global scale for noise detail
-            baseScale: 2.5,
+            baseScale: 2.2,
             
             // Color palette (RGB values 0-1)
             colors: {
@@ -167,39 +167,41 @@
                     strength: 0.6,
                     smoothness: 0.8
                 },
-                globalBlur: 15,
-                brightness: 1.0,
-                contrast: 1.4,
-                saturate: 1.5,
-                opacity: 0.8
+                globalBlur: 10,
+                brightness: 0.5,
+                contrast: 1.5,
+                saturate: 2.5,
+                opacity: 0.7,
             },
             
             // Complex noise layers - EACH LAYER = ONE COLOR + MULTIPLE NOISE FUNCTIONS
             complexLayers: [
                 {
-                    id: 'pinkBase',
+                    id: 'pink',
                     color: 'pink',
-                    baseOpacity: 0.6,
-                    blendMode: 'normal',
+                    baseOpacity: 0.8,
+                    blendMode: 'color-dodge',
                     simpleLayers: [
                         {
                             noiseType: 'fbm',
                             scale: 0.8,
                             weight: 0.7,
-                            animation: { speed: [0.3, 0.2], amplitude: 0.5 }
+                            animation: { speed: [0.3, 0.2], amplitude: 0.5 },
+                            offset: { x: Math.random() * 100 - 50, y: Math.random() * 100 - 50},
                         },
                         {
                             noiseType: 'noise',
                             scale: 1.5,
                             weight: 0.6,
-                            animation: { speed: [0.1, 0.15], amplitude: 0.3 }
+                            animation: { speed: [0.3, 0.4], amplitude: 0.3 },
+                            offset: { x: Math.random() * 100 - 50, y: Math.random() * 100 - 50},
                         }
                     ]
                 },
                 {
-                    id: 'blueFlow',
+                    id: 'blue',
                     color: 'blue',
-                    baseOpacity: 0.5,
+                    baseOpacity: 0.6,
                     blendMode: 'screen',
                     simpleLayers: [
                         {
@@ -207,68 +209,99 @@
                             scale: 1.2,
                             weight: 0.6,
                             animation: { speed: [0.7, 0.4], amplitude: 0.8 },
+                            offset: { x: Math.random() * 100 - 50, y: Math.random() * 100 - 50},
                             distortion: true
                         },
                         {
                             noiseType: 'voronoi',
                             scale: 2.0,
                             weight: 0.4,
-                            animation: { speed: [0.2, 0.6], amplitude: 0.4 }
+                            animation: { speed: [0.2, 0.6], amplitude: 0.4 },
+                            offset: { x: Math.random() * 100 - 50, y: Math.random() * 100 - 50},
                         }
                     ]
                 },
                 {
-                    id: 'tealDetails',
+                    id: 'teal',
                     color: 'teal',
-                    baseOpacity: 0.6,  // Increased from 0.4
-                    blendMode: 'overlay',
+                    baseOpacity: 0.3,
+                    blendMode: 'normal',
                     simpleLayers: [
                         {
                             noiseType: 'voronoi',
                             scale: 3.0,
                             weight: 0.8,
-                            animation: { speed: [0.5, 0.8], amplitude: 0.2 }
+                            animation: { speed: [0.5, 0.8], amplitude: 0.2 },
+                            offset: { x: Math.random() * 100 - 50, y: Math.random() * 100 - 50},
+
                         },
                         {
                             noiseType: 'fbm',
                             scale: 4.0,
                             weight: 0.2,
-                            animation: { speed: [1.0, 0.3], amplitude: 0.1 }
+                            animation: { speed: [1.0, 0.3], amplitude: 0.1 },
+                            offset: { x: Math.random() * 100 - 50, y: Math.random() * 100 - 50},
+
                         }
                     ]
                 },
                 {
-                    id: 'purpleWisps',
+                    id: 'purple',
                     color: 'purple',
                     baseOpacity: 0.8,
                     blendMode: 'normal',
                     simpleLayers: [
                         {
                             noiseType: 'fbm',
-                            scale: 0.1,
+                            scale: 2.0,
                             weight: 1.0,
-                            animation: { speed: [1.2, 0.9], amplitude: 1.2 },
+                            animation: { speed: [0.6, 0.4], amplitude: 1.2 },
+                            offset: { x: Math.random() * 100 - 50, y: Math.random() * 100 - 50},
                             distortion: true
                         }
                     ]
                 },
                 {
-                    id: 'peachHighlights',
-                    color: 'peach',
-                    baseOpacity: 0.3,
-                    blendMode: '-light',
+                    id: 'sky',
+                    color: 'sky',
+                    baseOpacity: 0.05,
+                    blendMode: 'color-dodge',
                     simpleLayers: [
                         {
                             noiseType: 'noise',
                             scale: 2.5,
                             weight: 0.7,
-                            animation: { speed: [0.4, 1.1], amplitude: 0.6 }
+                            animation: { speed: [0.4, 1.1], amplitude: 0.6 },
+                            offset: { x: Math.random() * 100 - 50, y: Math.random() * 100 - 50},
                         },
                         {
                             noiseType: 'voronoi',
                             scale: 1.5,
                             weight: 0.3,
-                            animation: { speed: [0.8, 0.2], amplitude: 0.8 }
+                            animation: { speed: [0.8, 0.2], amplitude: 0.8 },
+                            offset: { x: Math.random() * 100 - 50, y: Math.random() * 100 - 50},
+                        }
+                    ]
+                },
+                {
+                    id: 'rosewater',
+                    color: 'rosewater',
+                    baseOpacity: 0.03,
+                    blendMode: 'color-dodge',
+                    simpleLayers: [
+                        {
+                            noiseType: 'noise',
+                            scale: 1.5,
+                            weight: 0.7,
+                            animation: { speed: [0.2, -0.2], amplitude: 0.6 },
+                            offset: { x: Math.random() * 100 - 50, y: Math.random() * 100 - 50},
+                        },
+                        {
+                            noiseType: 'voronoi',
+                            scale: 2.0,
+                            weight: 0.3,
+                            animation: { speed: [-0.1, 0.5], amplitude: 0.8 },
+                            offset: { x: Math.random() * 100 - 50, y: Math.random() * 100 - 50},
                         }
                     ]
                 }
@@ -376,11 +409,7 @@
 
                         // Scale to maintain aspect ratio from center (keep centered)
                         vec2 worldUv;
-                        if (aspectRatio > 1.0) {
-                            worldUv = vec2(centeredUv.x * aspectRatio, centeredUv.y);
-                        } else {
-                            worldUv = vec2(centeredUv.x, centeredUv.y / aspectRatio);
-                        }
+                        worldUv = vec2(centeredUv.x, centeredUv.y / aspectRatio);
 
                         // Apply pixel scaling while keeping centered
                         float pixelScale = resolution.x / 800.0;
@@ -513,9 +542,12 @@
                         const { noiseType, scale, weight, animation, distortion } = simpleLayer;
                         const offsetVar = `offset_${complexIndex}_${simpleIndex}`;
                         const noiseVar = `noise_${complexIndex}_${simpleIndex}`;
+
+                        const randomOffset = `vec2(${simpleLayer.offset.x.toFixed(2)}, ${simpleLayer.offset.y.toFixed(2)})`;
+
                         
                         // Generate animation offset
-                        code += `vec2 ${offsetVar} = vec2(cos(t * ${animation.speed[0].toFixed(1)}), sin(t * ${animation.speed[1].toFixed(1)})) * ${animation.amplitude.toFixed(1)};\n                        `;
+                        code += `vec2 ${offsetVar} = vec2(cos(t * ${animation.speed[0].toFixed(1)}), sin(t * ${animation.speed[1].toFixed(1)})) * ${animation.amplitude.toFixed(1)} + ${randomOffset};\n`;
                         
                         // Generate noise calculation
                         if (distortion) {
@@ -531,7 +563,7 @@
                     
                     // Normalize and create layer variables
                     code += `layer${complexIndex}_combined = clamp(layer${complexIndex}_combined, 0.0, 1.0);\n                        `;
-                    code += `float layer${complexIndex}_alpha = layer${complexIndex}_combined * ${complexLayer.baseOpacity.toFixed(2)};\n                        `;
+                    code += `float layer${complexIndex}_alpha = pow(layer${complexIndex}_combined, 2.0) * ${complexLayer.baseOpacity.toFixed(2)};\n                        `;
                     code += `vec3 layer${complexIndex}_color = ${complexLayer.color};\n                        `;
                 });
                 
