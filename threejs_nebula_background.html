@@ -186,13 +186,13 @@
                             noiseType: 'fbm',
                             scale: 0.8,
                             weight: 0.7,
-                            animation: { speed: [0.4, 0.2], amplitude: 0.5 }
+                            animation: { speed: [0.3, 0.2], amplitude: 0.5 }
                         },
                         {
                             noiseType: 'noise',
                             scale: 1.5,
                             weight: 0.6,
-                            animation: { speed: [0.3, 0.2], amplitude: 0.3 }
+                            animation: { speed: [0.1, 0.15], amplitude: 0.3 }
                         }
                     ]
                 },
@@ -213,7 +213,7 @@
                             noiseType: 'voronoi',
                             scale: 2.0,
                             weight: 0.4,
-                            animation: { speed: [0.4, 0.6], amplitude: 0.4 }
+                            animation: { speed: [0.2, 0.6], amplitude: 0.4 }
                         }
                     ]
                 },
@@ -262,13 +262,13 @@
                             noiseType: 'noise',
                             scale: 2.5,
                             weight: 0.7,
-                            animation: { speed: [0.5, 1.1], amplitude: 0.6 }
+                            animation: { speed: [0.4, 1.1], amplitude: 0.6 }
                         },
                         {
                             noiseType: 'voronoi',
                             scale: 1.5,
                             weight: 0.3,
-                            animation: { speed: [0.8, 0.4], amplitude: 0.8 }
+                            animation: { speed: [0.8, 0.2], amplitude: 0.8 }
                         }
                     ]
                 }
@@ -368,24 +368,23 @@
                     ${this.generateBlendingFunctions()}
                     
                     void main() {
-                    vec2 uv = vUv;
-                    float aspectRatio = resolution.x / resolution.y;
+                        vec2 uv = vUv;
+                        float aspectRatio = resolution.x / resolution.y;
 
-                    // Center the coordinates and keep them centered
-                    vec2 centeredUv = uv - 0.5;
+                        // Center the coordinates and keep them centered
+                        vec2 centeredUv = uv - 0.5;
 
-                    // Scale to maintain aspect ratio from center (keep centered)
-                    vec2 worldUv;
-                    if (aspectRatio > 1.0) {
-                        worldUv = vec2(centeredUv.x * aspectRatio, centeredUv.y);
-                    } else {
-                        worldUv = vec2(centeredUv.x, centeredUv.y / aspectRatio);
-                    }
+                        // Scale to maintain aspect ratio from center (keep centered)
+                        vec2 worldUv;
+                        if (aspectRatio > 1.0) {
+                            worldUv = vec2(centeredUv.x * aspectRatio, centeredUv.y);
+                        } else {
+                            worldUv = vec2(centeredUv.x, centeredUv.y / aspectRatio);
+                        }
 
-                    // Apply pixel scaling while keeping centered
-                    float pixelScale = resolution.x / 800.0;
-                    vec2 p = worldUv * ${baseScale.toFixed(1)} * pixelScale;
-
+                        // Apply pixel scaling while keeping centered
+                        float pixelScale = resolution.x / 800.0;
+                        vec2 p = worldUv * ${baseScale.toFixed(1)} * pixelScale;
                         float t = time * ${animation.baseSpeed.toFixed(1)};
                         
                         // Initialize final color
@@ -531,9 +530,9 @@
                     });
                     
                     // Normalize and create layer variables
-                    code += `layer${complexIndex}_combined = clamp(layer${complexIndex}_combined, 0.0, 1.0);\n`;
-                    code += `float layer${complexIndex}_alpha = pow(layer${complexIndex}_combined, 2.5) * ${complexLayer.baseOpacity.toFixed(2)};\n`;
-                    code += `vec3 layer${complexIndex}_color = ${complexLayer.color};\n`;
+                    code += `layer${complexIndex}_combined = clamp(layer${complexIndex}_combined, 0.0, 1.0);\n                        `;
+                    code += `float layer${complexIndex}_alpha = layer${complexIndex}_combined * ${complexLayer.baseOpacity.toFixed(2)};\n                        `;
+                    code += `vec3 layer${complexIndex}_color = ${complexLayer.color};\n                        `;
                 });
                 
                 return code;
