@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Animated Noise Cloud Background Demo</title>
+    <title>Modular Animated Noise Cloud Background</title>
     <style>
         body {
             margin: 0;
@@ -48,16 +48,17 @@
 <body>
     <!-- Demo content to show the background works with page content -->
     <div class="content">
-        <h1>Noise Cloud Background</h1>
-        <p>Smooth morphing clouds using noise-based shaders with complex layered Catppuccin colors creating an atmospheric nebula effect.</p>
+        <h1>Modular Noise Cloud Background</h1>
+        <p>Easily configurable layer system - developers can add new layers with custom colors, noise types, and blend modes by modifying the configuration object.</p>
         
         <div class="card">
-            <h3 style="color: #89b4fa; margin-top: 0;">Features</h3>
+            <h3 style="color: #89b4fa; margin-top: 0;">Developer Features</h3>
             <ul style="text-align: left; color: #a6adc8;">
-                <li>Perlin noise-based clouds</li>
-                <li>Complex color layering</li>
-                <li>Smooth morphing animation</li>
-                <li>Multiple noise octaves</li>
+                <li>Layer-based configuration system</li>
+                <li>Modular noise functions</li>
+                <li>Customizable blend modes per layer</li>
+                <li>Easy color zone definitions</li>
+                <li>Configurable animation parameters</li>
             </ul>
         </div>
     </div>
@@ -66,73 +67,231 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     
     <script>
-        // Create animated noise cloud background using Three.js
-        function createNoiseCloudBackground() {
-            // Scene setup
-            const scene = new THREE.Scene();
-            const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        // =============================================================================
+        // CONFIGURATION - Easy to modify for developers
+        // =============================================================================
+        
+        const NOISE_CONFIG = {
+            // Global animation settings
+            animation: {
+                speed: 0.1,
+                frameRate: 0.016 // ~60fps
+            },
             
-            // Configure renderer
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setClearColor(0x000000, 0); // Transparent background
-            renderer.domElement.style.position = 'fixed';
-            renderer.domElement.style.top = '0';
-            renderer.domElement.style.left = '0';
-            renderer.domElement.style.width = '100%';
-            renderer.domElement.style.height = '100%';
-            renderer.domElement.style.zIndex = '-1';
-            renderer.domElement.style.pointerEvents = 'none';
-            renderer.domElement.style.filter = "blur(20px)";
+            // Global scale for noise detail
+            baseScale: 3.0,
             
-            // Add to body
-            document.body.appendChild(renderer.domElement);
+            // Color palette (RGB values 0-1)
+            colors: {
+                rosewater: [0.96, 0.88, 0.86],
+                flamingo: [0.95, 0.80, 0.80],
+                pink: [0.95, 0.55, 0.66],
+                mauve: [0.80, 0.65, 0.97],
+                peach: [0.98, 0.70, 0.53],
+                sky: [0.54, 0.86, 0.92],
+                sapphire: [0.45, 0.78, 0.93],
+                blue: [0.54, 0.71, 0.98],
+                lavender: [0.71, 0.75, 0.99],
+                teal: [0.58, 0.89, 0.84],
+                surface: [0.27, 0.28, 0.35],
+                base: [0.12, 0.12, 0.18]
+            },
             
-            // Create fullscreen quad
-            const geometry = new THREE.PlaneGeometry(2, 2);
-            
-            // Complex noise-based shader material
-            const material = new THREE.ShaderMaterial({
-                uniforms: {
-                    time: { value: 0.0 },
-                    resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+            // Noise layer definitions - ADD NEW LAYERS HERE
+            layers: [
+                {
+                    id: 'background',
+                    noiseType: 'fbm',
+                    scale: 1.0,
+                    animation: {
+                        speed: [0.7, 0.3],
+                        amplitude: 0.5
+                    },
+                    weight: 0.4,
+                    colorZones: [
+                        { threshold: 0.3, colors: ['base', 'surface', 'blue'], intensities: [1.0, 1.0, 0.3] },
+                        { threshold: 0.6, colors: ['blue', 'mauve', 'lavender'], intensities: [0.4, 0.7, 0.5] },
+                        { threshold: 1.0, colors: ['pink', 'peach', 'rosewater'], intensities: [0.8, 0.9, 0.7] }
+                    ]
                 },
-                vertexShader: `
+                {
+                    id: 'detail',
+                    noiseType: 'fbm',
+                    scale: 1.5,
+                    animation: {
+                        speed: [0.5, 0.8],
+                        amplitude: 0.3
+                    },
+                    weight: 0.3,
+                    blendMode: 'overlay'
+                },
+                {
+                    id: 'cellular',
+                    noiseType: 'voronoi',
+                    scale: 2.0,
+                    animation: {
+                        speed: [1.1, 0.9],
+                        amplitude: 0.2
+                    },
+                    weight: 0.2,
+                    blendMode: 'multiply'
+                },
+                {
+                    id: 'flow',
+                    noiseType: 'fbm',
+                    scale: 0.5,
+                    animation: {
+                        speed: [0.6, 0.4],
+                        amplitude: 1.0
+                    },
+                    weight: 0.1,
+                    distortion: true,
+                    blendMode: 'screen'
+                }
+            ],
+            
+            // Visual effects
+            effects: {
+                vignette: {
+                    enabled: true,
+                    strength: 0.8,
+                    smoothness: 0.8
+                },
+                depth: {
+                    enabled: true,
+                    range: [0.3, 1.0]
+                },
+                timeColorShift: {
+                    enabled: true,
+                    colors: [
+                        { color: 'teal', weight: 0.3 },
+                        { color: 'pink', weight: 0.3 }
+                    ],
+                    intensity: 0.1,
+                    speed: [0.2, 0.15, 0.1]
+                }
+            }
+        };
+        
+        // =============================================================================
+        // REUSABLE BACKGROUND SYSTEM - No need to modify below this line
+        // =============================================================================
+        
+        class NoiseCloudBackground {
+            constructor(config) {
+                this.config = config;
+                this.time = 0;
+                this.init();
+            }
+            
+            init() {
+                this.setupScene();
+                this.createShader();
+                this.startAnimation();
+                this.setupResizeHandler();
+            }
+            
+            setupScene() {
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+                this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+                
+                this.configureRenderer();
+                this.createGeometry();
+            }
+            
+            configureRenderer() {
+                const { renderer } = this;
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setClearColor(0x000000, 0);
+                
+                const canvas = renderer.domElement;
+                canvas.style.position = 'fixed';
+                canvas.style.top = '0';
+                canvas.style.left = '0';
+                canvas.style.width = '100%';
+                canvas.style.height = '100%';
+                canvas.style.zIndex = '-1';
+                canvas.style.pointerEvents = 'none';
+                canvas.style.filter = 'blur(20px)';
+                
+                document.body.appendChild(canvas);
+            }
+            
+            createGeometry() {
+                this.geometry = new THREE.PlaneGeometry(2, 2);
+            }
+            
+            createShader() {
+                const vertexShader = this.generateVertexShader();
+                const fragmentShader = this.generateFragmentShader();
+                
+                this.material = new THREE.ShaderMaterial({
+                    uniforms: {
+                        time: { value: 0.0 },
+                        resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+                    },
+                    vertexShader,
+                    fragmentShader,
+                    transparent: true,
+                    blending: THREE.NormalBlending,
+                    depthWrite: false
+                });
+                
+                this.mesh = new THREE.Mesh(this.geometry, this.material);
+                this.scene.add(this.mesh);
+            }
+            
+            generateVertexShader() {
+                return `
                     varying vec2 vUv;
                     
                     void main() {
                         vUv = uv;
                         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
                     }
-                `,
-                fragmentShader: `
+                `;
+            }
+            
+            generateFragmentShader() {
+                const { colors, layers, effects, baseScale, animation } = this.config;
+                
+                return `
                     uniform float time;
                     uniform vec2 resolution;
                     varying vec2 vUv;
                     
-                    // Catppuccin Mocha colors
-                    vec3 rosewater = vec3(0.96, 0.88, 0.86);
-                    vec3 flamingo = vec3(0.95, 0.80, 0.80);
-                    vec3 pink = vec3(0.95, 0.55, 0.66);
-                    vec3 mauve = vec3(0.80, 0.65, 0.97);
-                    vec3 red = vec3(0.95, 0.55, 0.66);
-                    vec3 peach = vec3(0.98, 0.70, 0.53);
-                    vec3 yellow = vec3(0.98, 0.89, 0.69);
-                    vec3 green = vec3(0.65, 0.89, 0.63);
-                    vec3 teal = vec3(0.58, 0.89, 0.84);
-                    vec3 sky = vec3(0.54, 0.86, 0.92);
-                    vec3 sapphire = vec3(0.45, 0.78, 0.93);
-                    vec3 blue = vec3(0.54, 0.71, 0.98);
-                    vec3 lavender = vec3(0.71, 0.75, 0.99);
-                    vec3 surface = vec3(0.27, 0.28, 0.35);
-                    vec3 base = vec3(0.12, 0.12, 0.18);
+                    ${this.generateColorDefinitions(colors)}
+                    ${this.generateNoiseFunctions()}
                     
+                    void main() {
+                        vec2 uv = vUv;
+                        vec2 p = uv * ${baseScale.toFixed(1)};
+                        float t = time * ${animation.speed.toFixed(1)};
+                        
+                        ${this.generateLayerCalculations(layers)}
+                        ${this.generateColorZoneLogic(layers)}
+                        ${this.generateEffects(effects)}
+                        
+                        gl_FragColor = vec4(finalColor, alpha);
+                    }
+                `;
+            }
+            
+            generateColorDefinitions(colors) {
+                return Object.entries(colors)
+                    .map(([name, rgb]) => `vec3 ${name} = vec3(${rgb.map(v => v.toFixed(2)).join(', ')});`)
+                    .join('\n                    ');
+            }
+            
+            generateNoiseFunctions() {
+                return `
                     // Hash function for pseudo-random numbers
                     float hash(vec2 p) {
                         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
                     }
                     
-                    // Smooth noise function (simplified Perlin-like noise)
+                    // Smooth noise function
                     float noise(vec2 p) {
                         vec2 i = floor(p);
                         vec2 f = fract(p);
@@ -180,125 +339,149 @@
                         
                         return minDist;
                     }
+                `;
+            }
+            
+            generateLayerCalculations(layers) {
+                let code = '// Generate noise layers\n                        ';
+                
+                layers.forEach((layer, index) => {
+                    const { id, noiseType, scale, animation, weight, distortion } = layer;
+                    const offsetVar = `offset${index + 1}`;
+                    const noiseVar = `noise${index + 1}`;
                     
-                    void main() {
-                        vec2 uv = vUv;
-                        vec2 p = uv * 3.0; // Scale for noise detail
+                    // Generate animation offset
+                    code += `vec2 ${offsetVar} = vec2(cos(t * ${animation.speed[0].toFixed(1)}), sin(t * ${animation.speed[1].toFixed(1)})) * ${animation.amplitude.toFixed(1)};\n                        `;
+                    
+                    // Generate noise calculation
+                    if (distortion) {
+                        code += `vec2 distortion${index + 1} = vec2(sin(p.x * 2.0 + time * 0.3) * 0.1, cos(p.y * 2.0 + time * 0.2) * 0.1);\n                        `;
+                        code += `float ${noiseVar} = ${noiseType}(p * ${scale.toFixed(1)} + ${offsetVar} + distortion${index + 1});\n                        `;
+                    } else {
+                        code += `float ${noiseVar} = ${noiseType}(p * ${scale.toFixed(1)} + ${offsetVar});\n                        `;
+                    }
+                });
+                
+                // Combine layers
+                code += '\n                        // Combine layers\n                        ';
+                const layerCombination = layers.map((layer, index) => `noise${index + 1} * ${layer.weight.toFixed(1)}`).join(' + ');
+                code += `float combinedNoise = ${layerCombination};\n                        `;
+                
+                return code;
+            }
+            
+            generateColorZoneLogic(layers) {
+                const mainLayer = layers.find(layer => layer.colorZones) || layers[0];
+                if (!mainLayer.colorZones) {
+                    return `
+                        vec3 finalColor = mix(base, surface, combinedNoise);
+                        float alpha = smoothstep(0.1, 0.8, combinedNoise) * 0.8;
+                    `;
+                }
+                
+                let code = '// Color zone logic\n                        vec3 finalColor;\n                        ';
+                
+                mainLayer.colorZones.forEach((zone, index) => {
+                    const condition = index === 0 
+                        ? `combinedNoise < ${zone.threshold.toFixed(1)}` 
+                        : index === mainLayer.colorZones.length - 1
+                        ? `true` // last zone catches everything else
+                        : `combinedNoise < ${zone.threshold.toFixed(1)}`;
                         
-                        // Animate the noise coordinates
-                        float t = time * 0.1;
-                        vec2 offset1 = vec2(cos(t * 0.7), sin(t * 0.3)) * 0.5;
-                        vec2 offset2 = vec2(sin(t * 0.5), cos(t * 0.8)) * 0.3;
-                        vec2 offset3 = vec2(cos(t * 1.1), sin(t * 0.9)) * 0.2;
-                        
-                        // Generate multiple noise layers
-                        float noise1 = fbm(p + offset1);
-                        float noise2 = fbm(p * 1.5 + offset2);
-                        float noise3 = voronoi(p * 2.0 + offset3);
-                        float noise4 = fbm(p * 0.5 + offset1 * 2.0);
-                        
-                        // Combine noises for complexity
-                        float combined = noise1 * 0.4 + noise2 * 0.3 + noise3 * 0.2 + noise4 * 0.1;
-                        
-                        // Create flowing distortion
-                        vec2 distortion = vec2(
-                            sin(p.x * 2.0 + time * 0.3) * 0.1,
-                            cos(p.y * 2.0 + time * 0.2) * 0.1
-                        );
-                        float distortedNoise = fbm(p + distortion + offset1);
-                        
-                        // Mix the noises
-                        float finalNoise = mix(combined, distortedNoise, 0.6);
-                        
-                        // Create color zones based on noise values
-                        vec3 color1, color2, color3;
-                        
-                        // Zone 1: Deep space (dark areas)
-                        if (finalNoise < 0.3) {
-                            color1 = mix(base, surface, finalNoise * 3.33);
-                            color2 = mix(surface, blue * 0.3, smoothstep(0.1, 0.3, finalNoise));
-                            color3 = mauve * 0.2;
-                        }
-                        // Zone 2: Nebula core (mid areas)  
-                        else if (finalNoise < 0.6) {
-                            float t = (finalNoise - 0.3) * 3.33;
-                            color1 = mix(blue * 0.4, mauve * 0.7, t);
-                            color2 = mix(lavender * 0.5, pink * 0.6, sin(time * 0.5 + finalNoise * 10.0) * 0.5 + 0.5);
-                            color3 = mix(sapphire * 0.4, sky * 0.5, t);
-                        }
-                        // Zone 3: Bright nebula (bright areas)
-                        else {
-                            float t = (finalNoise - 0.6) * 2.5;
-                            color1 = mix(pink * 0.8, peach * 0.9, t);
-                            color2 = mix(mauve * 0.9, rosewater * 0.7, sin(time * 0.3 + finalNoise * 8.0) * 0.5 + 0.5);
-                            color3 = mix(lavender * 0.8, flamingo * 0.6, t);
-                        }
-                        
-                        // Layer the colors with different noise influences
-                        vec3 finalColor = color1;
-                        finalColor = mix(finalColor, color2, noise2 * 0.7);
-                        finalColor = mix(finalColor, color3, noise3 * 0.5);
-                        
-                        // Add some subtle color shifting over time
+                    const statement = index === 0 ? `if (${condition})` : index === mainLayer.colorZones.length - 1 ? 'else' : `else if (${condition})`;
+                    
+                    code += `${statement} {\n                            `;
+                    if (zone.colors && zone.intensities) {
+                        const colorMix = zone.colors.map((color, i) => `${color} * ${zone.intensities[i].toFixed(1)}`).join(' + ');
+                        code += `finalColor = (${colorMix}) / ${zone.colors.length}.0;\n                        `;
+                    } else {
+                        code += `finalColor = surface;\n                        `;
+                    }
+                    code += `} `;
+                });
+                
+                return code;
+            }
+            
+            generateEffects(effects) {
+                let code = '';
+                
+                if (effects.depth?.enabled) {
+                    code += `
+                        // Depth effect
+                        float depth = noise1 * 0.5 + 0.5;
+                        finalColor *= mix(${effects.depth.range[0].toFixed(1)}, ${effects.depth.range[1].toFixed(1)}, depth);
+                    `;
+                }
+                
+                if (effects.timeColorShift?.enabled) {
+                    const { colors: shiftColors, intensity, speed } = effects.timeColorShift;
+                    code += `
+                        // Time-based color shifting
                         vec3 timeColor = mix(
-                            mix(teal * 0.3, pink * 0.3, sin(time * 0.2) * 0.5 + 0.5),
-                            mix(blue * 0.3, mauve * 0.3, cos(time * 0.15) * 0.5 + 0.5),
-                            sin(time * 0.1) * 0.5 + 0.5
+                            mix(${shiftColors[0].color} * ${shiftColors[0].weight.toFixed(1)}, ${shiftColors[1].color} * ${shiftColors[1].weight.toFixed(1)}, sin(time * ${speed[0].toFixed(1)}) * 0.5 + 0.5),
+                            mix(${shiftColors[0].color} * ${shiftColors[0].weight.toFixed(1)}, ${shiftColors[1].color} * ${shiftColors[1].weight.toFixed(1)}, cos(time * ${speed[1].toFixed(1)}) * 0.5 + 0.5),
+                            sin(time * ${speed[2].toFixed(1)}) * 0.5 + 0.5
                         );
-                        finalColor = mix(finalColor, timeColor, 0.1);
-                        
-                        // Create depth with distance-based fading
-                        float depth = noise4 * 0.5 + 0.5;
-                        finalColor *= mix(0.3, 1.0, depth);
-                        
-                        // Subtle vignette effect
-                        float vignette = 1.0 - length(uv - 0.5) * 0.8;
+                        finalColor = mix(finalColor, timeColor, ${intensity.toFixed(1)});
+                    `;
+                }
+                
+                if (effects.vignette?.enabled) {
+                    code += `
+                        // Vignette effect
+                        float vignette = 1.0 - length(uv - 0.5) * ${effects.vignette.strength.toFixed(1)};
                         vignette = smoothstep(0.2, 1.0, vignette);
                         
-                        // Final alpha based on noise density
-                        float alpha = smoothstep(0.1, 0.8, finalNoise) * 0.8 * vignette;
-                        
-                        gl_FragColor = vec4(finalColor, alpha);
-                    }
-                `,
-                transparent: true,
-                blending: THREE.NormalBlending,
-                depthWrite: false
-            });
-            
-            const mesh = new THREE.Mesh(geometry, material);
-            scene.add(mesh);
-            
-            // Animation variables
-            let time = 0;
-            
-            // Animation loop
-            function animate() {
-                requestAnimationFrame(animate);
+                        // Final alpha with vignette
+                        float alpha = smoothstep(0.1, 0.8, combinedNoise) * 0.8 * vignette;
+                    `;
+                } else {
+                    code += `
+                        // Basic alpha
+                        float alpha = smoothstep(0.1, 0.8, combinedNoise) * 0.8;
+                    `;
+                }
                 
-                time += 0.016; // ~60fps
-                material.uniforms.time.value = time;
-                
-                renderer.render(scene, camera);
+                return code;
             }
             
-            // Handle window resize
-            function onWindowResize() {
-                renderer.setSize(window.innerWidth, window.innerHeight);
-                material.uniforms.resolution.value.set(window.innerWidth, window.innerHeight);
+            startAnimation() {
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    
+                    this.time += this.config.animation.frameRate;
+                    this.material.uniforms.time.value = this.time;
+                    
+                    this.renderer.render(this.scene, this.camera);
+                };
+                
+                animate();
             }
             
-            window.addEventListener('resize', onWindowResize);
-            
-            // Start animation
-            animate();
+            setupResizeHandler() {
+                const onResize = () => {
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                    this.material.uniforms.resolution.value.set(window.innerWidth, window.innerHeight);
+                };
+                
+                window.addEventListener('resize', onResize);
+            }
+        }
+        
+        // =============================================================================
+        // INITIALIZATION
+        // =============================================================================
+        
+        function initializeBackground() {
+            new NoiseCloudBackground(NOISE_CONFIG);
         }
         
         // Initialize when DOM is ready
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', createNoiseCloudBackground);
+            document.addEventListener('DOMContentLoaded', initializeBackground);
         } else {
-            createNoiseCloudBackground();
+            initializeBackground();
         }
     </script>
 </body>
